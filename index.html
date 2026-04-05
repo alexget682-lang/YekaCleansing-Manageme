@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeka Smart Cleaning Academy - Professional Full System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans Ethiopic', sans-serif; background-color: #f1f5f9; overflow: hidden; }
+        .sidebar { height: 100vh; overflow-y: auto; background-color: #0f172a; }
+        .main-content { height: 100vh; overflow-y: auto; scroll-behavior: smooth; }
+        .hidden { display: none; }
+        .certificate-bg {
+            width: 1000px; height: 720px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 15px solid #d4af37; padding: 30px; position: relative; box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+        }
+        .cert-inner { background: white; height: 100%; width: 100%; border: 5px solid #d4af37; padding: 40px; position: relative; }
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.04; width: 450px; pointer-events: none; }
+        @media print { .no-print { display: none; } body { background: white; } .certificate-bg { box-shadow: none; margin: 0; transform: scale(0.9); } }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="login-screen" class="fixed inset-0 bg-slate-900 flex items-center justify-center z-[200] p-4">
+        <div class="bg-white p-12 rounded-[3rem] shadow-2xl max-w-lg w-full text-center border-b-[15px] border-yellow-500">
+            <div class="w-20 h-20 bg-yellow-500 rounded-2xl flex items-center justify-center text-3xl font-black mx-auto mb-6 shadow-lg">YK</div>
+            <h2 class="text-3xl font-bold mb-2">ዲጂታል አካዳሚ</h2>
+            <p class="text-slate-500 mb-8 font-medium">የየካ ክፍለ ከተማ ፅዳት አስተዳደር ስልጠና</p>
+            <input type="text" id="full-name" class="w-full p-5 border-4 border-slate-100 rounded-2xl mb-8 text-center text-2xl outline-none focus:border-yellow-500 transition-all" placeholder="ሙሉ ስምዎን ያስገቡ">
+            <button onclick="startTraining()" class="w-full bg-[#0f172a] text-white py-5 rounded-2xl font-bold text-xl hover:bg-black transition-all shadow-xl">ስልጠናውን ጀምር</button>
+        </div>
+    </div>
+
+    <div id="app-interface" class="hidden flex">
+        
+        <aside class="sidebar w-80 no-print flex flex-col border-r border-slate-800">
+            <div class="p-8 border-b border-slate-800">
+                <h1 class="text-yellow-500 font-bold text-xl tracking-tighter uppercase">Yeka Smart Cleansing</h1>
+                <p id="display-user" class="text-slate-500 text-xs mt-2 italic font-bold"></p>
+            </div>
+            <nav id="module-list" class="flex-grow p-4 space-y-2"></nav>
+            <div class="p-6 bg-slate-950">
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="total-progress" class="h-full bg-green-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-2 font-bold uppercase tracking-widest text-center">አጠቃላይ ስልጠና ሂደት</p>
+            </div>
+        </aside>
+
+        <main class="main-content flex-1 bg-white relative">
+            <div class="max-w-4xl mx-auto p-12 pb-32">
+                <div id="lesson-container">
+                    <div class="mb-10">
+                        <span id="chap-tag" class="text-yellow-600 font-bold text-sm uppercase tracking-widest bg-yellow-50 px-4 py-1 rounded-full"></span>
+                        <h2 id="chap-title" class="text-4xl font-bold text-slate-900 mt-4 leading-tight"></h2>
+                    </div>
+                    <div id="chap-body" class="text-xl leading-relaxed text-slate-700 space-y-8 border-l-4 border-slate-100 pl-8"></div>
+                </div>
+
+                <div id="quiz-container" class="hidden animate-fade-in">
+                    <h2 class="text-3xl font-bold text-red-600 mb-10 flex items-center gap-4">
+                        <span class="bg-red-100 p-2 rounded-lg text-sm">TEST</span> የምዕራፍ መመዘኛ ፈተና
+                    </h2>
+                    <div id="quiz-questions" class="space-y-10"></div>
+                </div>
+
+                <div id="final-exam-container" class="hidden">
+                    <div class="text-center mb-16">
+                        <h2 class="text-5xl font-bold text-slate-900 mb-4">ማጠቃለያ ብቃት መመዘኛ</h2>
+                        <p class="text-red-600 font-bold uppercase tracking-widest">20 ጥያቄዎች (ማለፊያ 80%)</p>
+                    </div>
+                    <div id="final-questions-list" class="space-y-8"></div>
+                </div>
+
+                <div id="certificate-container" class="hidden flex flex-col items-center justify-center min-h-screen">
+                    <div class="certificate-bg">
+                        <div class="cert-inner text-center flex flex-col justify-between">
+                            <div>
+                                <h1 class="text-3xl font-bold text-slate-900 uppercase">የየካ ክፍለ ከተማ ፅዳት አስተዳደር ጽሕፈት ቤት</h1>
+                                <p class="text-blue-800 font-bold italic">Yeka Sub-City Cleaning Administration Office</p>
+                            </div>
+                            <div class="py-6">
+                                <p class="text-2xl font-serif text-slate-500 italic">ይህ የላቀ የሙያ ብቃት ማረጋገጫ ለ</p>
+                                <h2 id="cert-user-name" class="text-6xl font-bold text-blue-900 my-6 py-2 border-b-8 border-double border-yellow-500 inline-block px-16"></h2>
+                                <p class="text-xl font-medium text-slate-800 max-w-2xl mx-auto leading-relaxed">
+                                    የ"ስማርት የካ" የፅዳት አስተዳደር ስልጠናን (ካይዘን፣ BSC/KPI፣ ኮሪደር ልማት እና ቆሻሻ አወጋገድ) ሁሉንም 7 ምዕራፎች በብቃት በማጠናቀቃቸው የተሰጠ የምስክር ወረቀት ነው።
+                                </p>
+                            </div>
+                            <div class="flex justify-between items-end px-10 pb-4">
+                                <div class="text-center border-t-2 border-slate-800 pt-2 w-48">
+                                    <p class="font-bold">አቶ ቢሻው</p>
+                                    <p class="text-[10px] uppercase font-bold text-slate-500">የጽሕፈት ቤት ኃላፊ</p>
+                                </div>
+                                <div class="w-24 h-24 border-4 border-red-600 rounded-full flex items-center justify-center text-red-600 font-bold text-[8px] rotate-12 opacity-30">OFFICIAL SEAL<br>የየካ ፅዳት</div>
+                                <div class="text-center border-t-2 border-slate-800 pt-2 w-48">
+                                    <p class="font-bold">አቶ አበራ ሙላት</p>
+                                    <p class="text-[10px] uppercase font-bold text-slate-500">አስተባባሪ</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="window.print()" class="no-print mt-12 bg-red-600 text-white px-16 py-6 rounded-full font-bold text-2xl shadow-2xl hover:scale-105 transition-all">ሰርተፍኬቱን አውርድ (PDF)</button>
+                </div>
+            </div>
+
+            <div id="action-bar" class="fixed bottom-0 right-0 left-80 bg-white border-t border-slate-100 p-6 flex justify-end no-print shadow-2xl">
+                <button id="main-action-btn" onclick="handleNavigation()" class="bg-[#0f172a] text-white px-12 py-5 rounded-2xl font-bold text-xl hover:bg-black transition-all flex items-center gap-3">
+                    <span id="btn-text">ወደ ፈተና እለፍ</span>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let uName = "";
+        let curMod = 0;
+        let mode = "lesson"; // lesson, quiz, final, cert
+
+        const modules = [
+            {
+                title: "ምዕራፍ 1: የካይዘን (Kaizen) እና 5S ጥልቅ ስልጠና",
+                content: `<h3>1.1 የካይዘን ፅንሰ-ሀሳብ</h3><p>ካይዘን የጃፓን ቃል ሲሆን "ቀጣይነት ያለው መሻሻል" ማለት ነው። በፅዳት ስራ ውስጥ አላስፈላጊ ወጪዎችን (Muda) በመቀነስ ውጤታማነትን ይጨምራል።</p><h4>1.2 አምስቱ የካይዘን መርሆዎች (5S)</h4><p><b>Seiri (መለየት):</b> በስራ ቦታና በመጋዘን ውስጥ ያሉ አስፈላጊና አላስፈላጊ እቃዎችን በጥብቅ መለየት። አላስፈላጊ ቁሳቁሶች ስራን ያቀዛቅዛሉ።</p><p><b>Seiton (ማደራጀት):</b> "ለእያንዳንዱ እቃ ቦታ፣ እያንዳንዱ እቃ በቦታው" በሚለው መርህ መሰረት ስራን ማቀላጠፍ።</p><p><b>Seiso (ማፅዳት):</b> የስራ አካባቢንና ማሽነሪዎችን በየቀኑ በማፅዳት ብልሽትን መከላከል።</p><p><b>Seiketsu (መደበኛ ማድረግ):</b> የመጀመሪያዎቹን ሶስት መርሆዎች ወጥ በሆነ መመሪያ መተግበር።</p><p><b>Shitsuke (ማፅናት):</b> ስርአቱ የባህል አካል እንዲሆን የሰራተኛውን ዲሲፕሊን ማሳደግ።</p><h4>1.3 ብክነትን ማስወገድ</h4><p>በፅዳት ስራ ውስጥ ጊዜን፣ ጉልበትን እና ቁሳቁስን የሚባክኑ ሂደቶችን በመለየት የስራ ጥራትን ማሳደግ።</p>`,
+                quiz: Array(10).fill(0).map((_, i) => ({ q: `ካይዘን ጥያቄ ${i+1}: 5S ስራን ያቀላል?`, a: ["አዎ", "አይ", "አያገናኝም"], c: 0 }))
+            },
+            {
+                title: "ምዕራፍ 2: BSC እና KPI አተገባበር",
+                content: "<h3>2.1 BSC (Balanced Scorecard)</h3><p>ስራን በ 4 አቅጣጫዎች የሚለካ ሚዛናዊ ውጤት መለኪያ ነው። ፋይናንስ፣ ደንበኛ፣ የውስጥ አሰራር እና መማርና እድገት።</p><h4>2.2 KPI (Key Performance Indicator)</h4><p>ቁልፍ የአፈፃፀም መለኪያ ነው። በቁጥር የሚለካ መረጃ ነው። ለምሳሌ፡ በቀን የተሰበሰበ ቆሻሻ በቶን።</p>",
+                quiz: Array(10).fill(0).map((_, i) => ({ q: `BSC ጥያቄ ${i+1}: KPI ምንን ይለካል?`, a: ["ውበትን", "ውጤትን በቁጥር", "ቀለምን"], c: 1 }))
+            },
+            { title: "ምዕራፍ 3: የኮሪደር ልማት እና ፅዳት", content: "<p>ስለ አዲሱ የከተማ ገፅታ እና የኮሪደር ልማት የፅዳት ስታንዳርዶች ዝርዝር መግለጫ...</p>", quiz: Array(10).fill(0).map((_, i) => ({ q: `ኮሪደር ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) },
+            { title: "ምዕራፍ 4: ዘመናዊ ደረቅ ቆሻሻ አወጋገድ", content: "<p>ቆሻሻን ከመነሻው መለየት እና ወደ መልሶ ጥቅም መቀየር (Recycling) ስትራቴጂዎች...</p>", quiz: Array(10).fill(0).map((_, i) => ({ q: `ቆሻሻ ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 1 })) },
+            { title: "ምዕራፍ 5: የህዝብ ተሳትፎ እና ግንዛቤ ፈጠራ", content: "<p>ህብረተሰቡን በፅዳት ዘመቻዎች ላይ የማሳተፍ እና የግንዛቤ ፈጠራ ዘዴዎች...</p>", quiz: Array(10).fill(0).map((_, i) => ({ q: `ተሳትፎ ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) },
+            { title: "ምዕራፍ 6: የአውት-ሶርስ ስራዎች አስተዳደር", content: "<p>ከግል ማህበራት እና ድርጅቶች ጋር የሚደረጉ ውሎችን የማስተዳደር ጥበብ...</p>", quiz: Array(10).fill(0).map((_, i) => ({ q: `ውል ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) },
+            { title: "ምዕራፍ 7: የሰራተኞች ስነ-ምግባር እና ደህንነት", content: "<p>በስራ ቦታ ስለሚደረጉ ጥንቃቄዎች (Safety) እና ስለ ሙያዊ ስነ-ምግባር...</p>", quiz: Array(10).fill(0).map((_, i) => ({ q: `ስነ-ምግባር ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) }
+        ];
+
+        const finalExams = Array(20).fill(0).map((_, i) => ({
+            q: `ማጠቃለያ ጥያቄ ${i+1}: ከስልጠናው የተረዳችሁት ዋና ነጥብ ምንድነው?`,
+            a: ["ስራን ማዘመን", "ዝም ብሎ መስራት", "ምንም"],
+            c: 0
+        }));
+
+        function startTraining() {
+            uName = document.getElementById('full-name').value;
+            if (uName.length < 3) return alert("እባክዎን ስምዎን በትክክል ያስገቡ!");
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-interface').classList.remove('hidden');
+            document.getElementById('display-user').innerText = "ተጠቃሚ፡ " + uName;
+            renderMenu();
+            loadModule();
+        }
+
+        function renderMenu() {
+            const menu = document.getElementById('module-list');
+            menu.innerHTML = modules.map((m, i) => `
+                <div class="p-4 rounded-xl flex items-center gap-3 ${i <= curMod ? 'bg-slate-800 text-white border-l-4 border-yellow-500' : 'text-slate-600'}">
